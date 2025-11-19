@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Blockchain Dashboard</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="dashboard-box">
+      <h2>🔐 Blockchain Dashboard</h2>
+
+      <div id="userInfo" class="info">Memuat data...</div>
+
+      <button onclick="logout()">Logout</button>
+    </div>
+
+    <script>
+      const user = JSON.parse(localStorage.getItem("blockchainUser"));
+      const box = document.getElementById("userInfo");
+
+      if (!user) {
+        box.innerText = "Tidak ada data login. Silakan login ulang.";
+      } else {
+        box.innerText = `Nama: ${user.nama}
+NIM: ${user.nim}
+Jurusan: ${user.jurusan}
+Email: ${user.email}
+Address: ${user.address}
+Public Key: ${user.publicKey}
+Status: LOGIN SUCCESS`;
+      }
+
+      function logout() {
+        localStorage.removeItem("blockchainUser");
+        window.location.href = "login.html";
+      }
+    </script>
+  </body>
+</html>

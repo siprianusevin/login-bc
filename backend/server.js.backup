@@ -1,0 +1,120 @@
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
+const pool = require('./config/database-simple');  // ✅ Ganti import
+
+const app = express();
+const PORT = process.env.PORT || 5002;
+
+// Security Middleware
+app.use(helmet());
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Rate Limiting
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  message: 'Too many requests from this IP, please try again later.'
+});
+app.use(limiter);
+
+// Basic Routes
+app.get('/', (req, res) => {
+  res.json({
+    message: '🚀 Server Login Tradisional dengan ECDSA Berjalan!',
+    status: 'OK',
+    timestamp: new Date().toISOString(),
+    database: process.env.DB_NAME,
+    version: '1.0.0'
+  });
+});
+
+app.get('/health', (req, res) => {
+  res.json({
+    status: 'healthy',
+    server: 'running',
+    database: process.env.DB_NAME,
+    environment: process.env.NODE_ENV
+  });
+});
+
+// Test Database Connection
+app.get('/test-db', async (req, res) => {
+  try {
+    console.log('🔧 Testing database connection...');
+    console.log('Pool:', pool); // Debug line
+    
+    const connection = await pool.getConnection();
+    console.log('✅ Connection established');
+    
+    const [rows] = await connection.execute('SELECT NOW() as current_time');
+    connection.release();
+    console.log('✅ Query executed');
+    
+    res.json({
+      database: 'connected',
+      current_time: rows[0].current_time
+    });
+  } catch (error) {
+    console.error('❌ Database error:', error);
+    res.status(500).json({
+      database: 'disconnected',
+      error: error.message
+    });
+  }
+});
+
+// Import routes
+const authRoutes = require('./routes/authRoutes');
+app.use('/api/auth', authRoutes);
+
+// 404 Handler
+app.use('*', (req, res) => {
+  res.status(404).json({
+    error: 'Route not found',
+    path: req.originalUrl
+  });
+});
+
+// Error Handling Middleware
+app.use((err, req, res, next) => {
+  console.error('Server Error:', err);
+  res.status(500).json({
+    error: 'Internal Server Error',
+    message: process.env.NODE_ENV === 'development' ? err.message : 'Something went wrong!'
+  });
+});
+
+// Start Server dengan error handling
+const server = app.listen(PORT, () => {
+  console.log('🚀 ======================================');
+  console.log('🚀 SERVER LOGIN TRADISIONAL DENGAN ECDSA');
+  console.log('🚀 ======================================');
+  console.log(`📍 Port: ${PORT}`);
+  console.log(`🗄️  Database: ${process.env.DB_NAME}`);
+  console.log(`🌐 Environment: ${process.env.NODE_ENV}`);
+  console.log(`🔗 URL: http://localhost:${PORT}`);
+  console.log('✅ Server berhasil dijalankan!');
+});
+
+// Error handlers
+server.on('error', (err) => {
+  console.error('❌ Server error:', err.message);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('❌ Uncaught Exception:', err);
+  process.exit(1);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('❌ Unhandled Rejection at:', promise, 'reason:', reason);
+  process.exit(1);
+});
+
+module.exports = app;
+// Berhasil Sipri

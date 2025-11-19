@@ -1,0 +1,38 @@
+{
+  "name": "login-tradisional",
+  "version": "1.0.0",
+  "description": "ECDSA Authentication System with MySQL",
+  "main": "backend/server-simple.js",
+  "scripts": {
+    "start": "node backend/server-simple.js",
+    "dev": "nodemon backend/server-simple.js",
+    "test": "node backend/tests/test-auth.js"
+  },
+  "dependencies": {
+    "@solana/spl-token": "^0.4.14",
+    "@solana/web3.js": "^1.98.4",
+    "@truffle/hdwallet-provider": "^2.1.15",
+    "bcryptjs": "^2.4.3",
+    "body-parser": "^2.2.0",
+    "cors": "^2.8.5",
+    "crypto": "^1.0.1",
+    "elliptic": "^6.5.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.1.5",
+    "js-sha3": "^0.8.0",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.6.5",
+    "web3": "^4.16.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": [
+    "ecdsa",
+    "authentication",
+    "mysql",
+    "crypto"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}

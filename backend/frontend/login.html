@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistem Login ECDSA</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        width: 100%;
+        max-width: 400px;
+      }
+
+      h1 {
+        text-align: center;
+        margin-bottom: 1.5rem;
+        color: #333;
+      }
+
+      .form-group {
+        margin-bottom: 1rem;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #555;
+        font-weight: 500;
+      }
+
+      input {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border-color 0.3s;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      button {
+        width: 100%;
+        padding: 0.75rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      button:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      button:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .tabs {
+        display: flex;
+        margin-bottom: 1.5rem;
+        border-bottom: 2px solid #eee;
+      }
+
+      .tab {
+        flex: 1;
+        padding: 0.75rem;
+        text-align: center;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s;
+      }
+
+      .tab.active {
+        border-bottom-color: #667eea;
+        color: #667eea;
+        font-weight: 600;
+      }
+
+      .form-container {
+        display: none;
+      }
+
+      .form-container.active {
+        display: block;
+      }
+
+      .result {
+        margin-top: 1rem;
+        padding: 1rem;
+        border-radius: 8px;
+        display: none;
+      }
+
+      .result.success {
+        display: block;
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+
+      .result.error {
+        display: block;
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+
+      .loading {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #667eea;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-right: 10px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🔐 Sistem Login ECDSA</h1>
+
+      <div class="tabs">
+        <div class="tab active" onclick="showTab('login')">Login</div>
+        <div class="tab" onclick="showTab('register')">Register</div>
+      </div>
+
+      <!-- Login Form -->
+      <div id="login-form" class="form-container active">
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="login-id">NIM atau Email:</label>
+            <input type="text" id="login-id" required />
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password:</label>
+            <input type="password" id="login-password" required />
+          </div>
+
+          <button type="submit" id="login-btn">
+            <span id="login-text">Login dengan ECDSA</span>
+            <span
+              id="login-loading"
+              style="display: none"
+              class="loading"
+            ></span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Register Form -->
+      <div id="register-form" class="form-container">
+        <form onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label for="reg-nama">Nama Lengkap:</label>
+            <input type="text" id="reg-nama" required />
+          </div>
+
+          <div class="form-group">
+            <label for="reg-nim">NIM:</label>
+            <input type="text" id="reg-nim" required />
+          </div>
+
+          <div class="form-group">
+            <label for="reg-jurusan">Jurusan:</label>
+            <input type="text" id="reg-jurusan" />
+          </div>
+
+          <div class="form-group">
+            <label for="reg-fakultas">Fakultas:</label>
+            <input type="text" id="reg-fakultas" />
+          </div>
+
+          <div class="form-group">
+            <label for="reg-email">Email Kampus:</label>
+            <input type="email" id="reg-email" />
+          </div>
+
+          <div class="form-group">
+            <label for="reg-password">Password:</label>
+            <input type="password" id="reg-password" required minlength="6" />
+          </div>
+
+          <div class="form-group">
+            <label for="reg-confirm-password">Konfirmasi Password:</label>
+            <input
+              type="password"
+              id="reg-confirm-password"
+              required
+              minlength="6"
+            />
+          </div>
+
+          <button type="submit" id="register-btn">
+            <span id="register-text">Register dengan ECDSA</span>
+            <span
+              id="register-loading"
+              style="display: none"
+              class="loading"
+            ></span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Result Display -->
+      <div id="result" class="result"></div>
+    </div>
+
+    <script>
+      const API_BASE = "http://localhost:3001/api/auth";
+
+      function showTab(tabName) {
+        // Update tabs
+        document
+          .querySelectorAll(".tab")
+          .forEach((tab) => tab.classList.remove("active"));
+        document
+          .querySelectorAll(".form-container")
+          .forEach((form) => form.classList.remove("active"));
+
+        document
+          .querySelector(`.tab:nth-child(${tabName === "login" ? 1 : 2})`)
+          .classList.add("active");
+        document.getElementById(`${tabName}-form`).classList.add("active");
+
+        // Clear result
+        document.getElementById("result").className = "result";
+        document.getElementById("result").innerHTML = "";
+      }
+
+      async function handleRegister(event) {
+        event.preventDefault();
+
+        const registerBtn = document.getElementById("register-btn");
+        const registerText = document.getElementById("register-text");
+        const registerLoading = document.getElementById("register-loading");
+
+        // Show loading
+        registerBtn.disabled = true;
+        registerText.style.display = "none";
+        registerLoading.style.display = "inline-block";
+
+        const formData = {
+          nama: document.getElementById("reg-nama").value,
+          nim: document.getElementById("reg-nim").value,
+          jurusan: document.getElementById("reg-jurusan").value,
+          fakultas: document.getElementById("reg-fakultas").value,
+          email_kampus: document.getElementById("reg-email").value,
+          password: document.getElementById("reg-password").value,
+          confirm_password: document.getElementById("reg-confirm-password")
+            .value,
+        };
+
+        try {
+          const response = await fetch(`${API_BASE}/register-ecdsa`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(formData),
+          });
+
+          const result = await response.json();
+
+          const resultDiv = document.getElementById("result");
+          if (result.success) {
+            resultDiv.className = "result success";
+            resultDiv.innerHTML = `
+                        <h3>✅ ${result.message}</h3>
+                        <p><strong>User ID:</strong> ${result.user.id}</p>
+                        <p><strong>Nama:</strong> ${result.user.nama}</p>
+                        <p><strong>NIM:</strong> ${result.user.nim}</p>
+                        <p><strong>Status:</strong> ECDSA keys generated successfully</p>
+                    `;
+
+            // Clear form
+            event.target.reset();
+
+            // Auto switch to login tab
+            setTimeout(() => showTab("login"), 2000);
+          } else {
+            resultDiv.className = "result error";
+            resultDiv.innerHTML = `<h3>❌ Error</h3><p>${result.error}</p>`;
+          }
+        } catch (error) {
+          const resultDiv = document.getElementById("result");
+          resultDiv.className = "result error";
+          resultDiv.innerHTML = `
+                    <h3>❌ Network Error</h3>
+                    <p>${error.message}</p>
+                    <p style="margin-top: 10px; font-size: 0.9rem;">
+                        Pastikan server berjalan di http://localhost:3001
+                    </p>
+                `;
+        } finally {
+          registerBtn.disabled = false;
+          registerText.style.display = "inline-block";
+          registerLoading.style.display = "none";
+        }
+      }
+
+      async function handleLogin(event) {
+        event.preventDefault();
+
+        const loginBtn = document.getElementById("login-btn");
+        const loginText = document.getElementById("login-text");
+        const loginLoading = document.getElementById("login-loading");
+
+        // Show loading
+        loginBtn.disabled = true;
+        loginText.style.display = "none";
+        loginLoading.style.display = "inline-block";
+
+        const formData = {
+          login_id: document.getElementById("login-id").value,
+          password: document.getElementById("login-password").value,
+        };
+
+        try {
+          const response = await fetch(`${API_BASE}/login-ecdsa`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(formData),
+          });
+
+          const result = await response.json();
+
+          const resultDiv = document.getElementById("result");
+          if (result.success) {
+            resultDiv.className = "result success";
+            resultDiv.innerHTML = `
+                        <h3>✅ ${result.message}</h3>
+                        <p><strong>Nama:</strong> ${result.data.user.nama}</p>
+                        <p><strong>NIM:</strong> ${result.data.user.nim}</p>
+                        <p><strong>Status:</strong> ECDSA signature verified: ${
+                          result.data.ecdsa.signatureVerified ? "✅" : "❌"
+                        }</p>
+                        <p style="margin-top: 1rem;"><strong>Redirecting to dashboard...</strong></p>
+                    `;
+
+            // Clear form
+            event.target.reset();
+
+            // Save user data and redirect
+            localStorage.setItem("user", JSON.stringify(result.data.user));
+            localStorage.setItem("authToken", result.data.token);
+
+            setTimeout(() => {
+              window.location.href = "/dashboard";
+            }, 2000);
+          } else {
+            resultDiv.className = "result error";
+            resultDiv.innerHTML = `<h3>❌ Login Failed</h3><p>${result.error}</p>`;
+          }
+        } catch (error) {
+          const resultDiv = document.getElementById("result");
+          resultDiv.className = "result error";
+          resultDiv.innerHTML = `
+                    <h3>❌ Network Error</h3>
+                    <p>${error.message}</p>
+                    <p style="margin-top: 10px; font-size: 0.9rem;">
+                        Pastikan server berjalan di http://localhost:3001
+                    </p>
+                `;
+        } finally {
+          loginBtn.disabled = false;
+          loginText.style.display = "inline-block";
+          loginLoading.style.display = "none";
+        }
+      }
+
+      // Enter key support
+      document.addEventListener("keypress", function (event) {
+        if (event.key === "Enter") {
+          const activeForm = document.querySelector(".form-container.active");
+          if (activeForm) {
+            const form = activeForm.querySelector("form");
+            if (form) {
+              const submitEvent = new Event("submit", { cancelable: true });
+              form.dispatchEvent(submitEvent);
+            }
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

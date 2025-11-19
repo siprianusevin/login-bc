@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login Blockchain</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h2>🔐 Login Blockchain</h2>
+
+      <form id="loginForm">
+        <label>Email Kampus</label>
+        <input
+          type="email"
+          id="loginEmail"
+          placeholder="example@itpln.ac.id"
+          required
+        />
+
+        <label>Address Blockchain</label>
+        <input
+          type="text"
+          id="loginAddress"
+          placeholder="Masukkan address"
+          required
+        />
+
+        <button type="button" onclick="startLogin()">Login</button>
+      </form>
+
+      <p style="text-align: center; margin-top: 10px">
+        Belum punya akun? <a href="Register.html">Register</a>
+      </p>
+
+      <div id="login-output" class="output"></div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - Sistem Login ECDSA</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+      }
+
+      .header {
+        background: white;
+        padding: 1rem 2rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #333;
+      }
+
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .logout-btn {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      .logout-btn:hover {
+        background: #c82333;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 0 2rem;
+      }
+
+      .welcome-section {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+        text-align: center;
+      }
+
+      .welcome-section h1 {
+        color: #333;
+        margin-bottom: 1rem;
+      }
+
+      .user-details {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      .user-details h3 {
+        color: #333;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .user-details p {
+        margin: 0.5rem 0;
+        color: #666;
+      }
+
+      .footer {
+        text-align: center;
+        color: white;
+        padding: 2rem;
+        margin-top: 2rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="logo">🔐 Sistem Login ECDSA</div>
+      <div class="user-info">
+        <span id="user-greeting">Selamat Datang!</span>
+        <button class="logout-btn" onclick="handleLogout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="welcome-section">
+        <h1>🎉 Selamat! Login Berhasil</h1>
+        <p>Anda telah berhasil mengautentikasi menggunakan sistem ECDSA</p>
+      </div>
+
+      <div class="user-details">
+        <h3>👤 Informasi User</h3>
+        <div id="user-details-content">
+          <p><strong>Nama:</strong> <span id="user-nama">-</span></p>
+          <p><strong>NIM:</strong> <span id="user-nim">-</span></p>
+          <p><strong>Email:</strong> <span id="user-email">-</span></p>
+          <p><strong>Jurusan:</strong> <span id="user-jurusan">-</span></p>
+          <p><strong>Fakultas:</strong> <span id="user-fakultas">-</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>&copy; 2024 Sistem Login ECDSA. All rights reserved.</p>
+    </div>
+
+    <script>
+      // Check authentication
+      document.addEventListener("DOMContentLoaded", function () {
+        const user = JSON.parse(localStorage.getItem("user"));
+        const authToken = localStorage.getItem("authToken");
+
+        if (!user || !authToken) {
+          alert("Anda harus login terlebih dahulu!");
+          window.location.href = "/";
+          return;
+        }
+
+        // Display user data
+        document.getElementById(
+          "user-greeting"
+        ).textContent = `Halo, ${user.nama}!`;
+        document.getElementById("user-nama").textContent = user.nama;
+        document.getElementById("user-nim").textContent = user.nim;
+        document.getElementById("user-email").textContent =
+          user.email_kampus || "-";
+        document.getElementById("user-jurusan").textContent =
+          user.jurusan || "-";
+        document.getElementById("user-fakultas").textContent =
+          user.fakultas || "-";
+      });
+
+      function handleLogout() {
+        localStorage.removeItem("user");
+        localStorage.removeItem("authToken");
+        window.location.href = "/";
+      }
+    </script>
+  </body>
+</html>
